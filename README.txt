@@ -43,7 +43,7 @@ GAME RULES
     4. Complete the Poster   40 pts  relevant images and icons (20) + arrangement and readability (20)
   Times depend on the level: Starter 70/100/60/180 s, Explorer 55/90/55/150 s,
   Designer 45/75/45/120 s, Pro 35/60/35/100 s.
-  Total 100. First attempt per Quizmas ID is the official score; replays are practice.
+  Total 100. Every round counts (latest score on the scoreboard).
 
 TESTING SWITCHES (for staff only)
   index.html?b=0, ?b=1, ?b=2   force a brief (Science Fair, Bake Sale, Coding Club)
@@ -54,3 +54,14 @@ CREDITS
   Fonts (SIL Open Font Licence): Baloo 2, Nunito, Press Start 2P, Playfair Display, Poppins, Bungee,
   Pacifico, Creepster, Merriweather. Mountains of Christmas (Apache 2.0).
   Pixel the elf, the snow globe, illustrations, icons, sounds and music are original to this game.
+
+SCOREBOARD AND CLASS (version 3)
+- Students type their name and pick their class. There is no Quizmas ID.
+- A student is "name + class", and the scoreboard shows each student's latest score.
+- The results screen has a 🏆 Scoreboard button. It shows every position, with medals and badges.
+- Projector view: open <your game link>/scoreboard/ on the big screen.
+  It goes full screen, shows the top 3 on a podium and refreshes every 30 seconds.
+- Staff dashboard (<your game link>/dashboard/, password from Code.gs) has switches:
+  - hide or show each scoreboard;
+  - reveal each Total (starts on "Results coming soon…").
+- Needs Code.gs version 3 in the score sheet. See the setup guide.

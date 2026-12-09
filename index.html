@@ -55,11 +55,9 @@
 <section id="entry" class="screen">
   <form class="panel entry-panel" id="entryForm" novalidate>
     <h2>Who's designing?</h2>
-    <p class="muted">Your score is saved to the Quizmas leaderboard.</p>
+    <p class="muted">Type your name and pick your class. Your latest score goes on the scoreboard.</p>
     <label for="playerName">Your name</label>
     <input id="playerName" name="playerName" autocomplete="name" maxlength="40" placeholder="e.g. Ada Okafor" required>
-    <label for="quizmasId">Quizmas ID</label>
-    <input id="quizmasId" name="quizmasId" autocomplete="off" maxlength="20" placeholder="e.g. QZ-1024" required>
     <label id="gradeLabel">Your class</label>
     <div class="grade-picker" id="gradePicker" role="group" aria-labelledby="gradeLabel"></div>
     <p class="band-note" id="bandNote" aria-live="polite"></p>
@@ -139,7 +137,8 @@
       <p class="save-status" id="saveStatus"></p>
       <div class="results-actions">
         <button class="btn btn-gold" id="badgeBtn">Download my Design Badge</button>
-        <button class="btn btn-ghost" id="againBtn">Play again (practice)</button>
+        <button class="btn btn-sky" id="boardBtn">🏆 Scoreboard</button>
+        <button class="btn btn-ghost" id="againBtn">Play again</button>
       </div>
     </div>
   </div>

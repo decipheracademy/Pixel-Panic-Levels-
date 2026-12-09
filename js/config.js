@@ -5,6 +5,7 @@ window.PP_CONFIG = {
   SHEETS_URL: "https://script.google.com/macros/s/AKfycbzxAbynK-IJnqTZnjvMTBGATtzqUDDBsUL1kxRjUNJGn_zTyS02vBRsnm8DaHUpS7DC/exec",
   GAME_ID: "pixel-panic-levels",
   GAME_NAME: "Pixel Panic (Levels)",
+  BOARD: "graphics", // which scoreboard this game belongs to
   // Challenge times and difficulty for each class are set in js/bands.js.
   // Set to false to remove Pixel the elf's lines (the game still works).
   SHOW_ELF: true,

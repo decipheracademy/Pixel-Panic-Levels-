@@ -9,6 +9,7 @@ import {
 import { fontScore, hierarchyScore, colourScore, readability, colourWheelNote, relevanceScore, arrangementScore, level, feedback } from "./scoring.js";
 import { attemptsSoFar, registerAttempt, saveResult, flush, normaliseId } from "./storage.js";
 import { burst, confetti, makeBadge } from "./fx.js";
+import { openScoreboard } from "./scoreboard.js";
 import { renderGradePicker, bandOf, timeFactor } from "./grades.js";
 import { SETTINGS } from "./bands.js";
 
@@ -168,7 +169,6 @@ function showGlobe(mod) {
 // ---------------------------------------------------------------- entry
 function setupEntry() {
   const form = $("entryForm"), err = $("entryError"), note = $("attemptNote"), btn = form.querySelector("button");
-  $("quizmasId").addEventListener("input", () => { note.textContent = ""; btn.textContent = "Continue"; });
   renderGradePicker($("gradePicker"), null, (g) => {
     S.grade = g;
     S.band = bandOf(g);
@@ -179,17 +179,10 @@ function setupEntry() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = $("playerName").value.trim().replace(/\s+/g, " ");
-    const id = normaliseId($("quizmasId").value);
     if (name.length < 2) { err.textContent = "Please enter your name."; $("playerName").focus(); sfx.wrong(); return; }
-    if (!/^[A-Z0-9-]{3,20}$/.test(id)) { err.textContent = "Please enter your Quizmas ID (letters, numbers and dashes)."; $("quizmasId").focus(); sfx.wrong(); return; }
     if (!S.grade) { err.textContent = "Please choose your class."; sfx.wrong(); return; }
     err.textContent = "";
-    if (attemptsSoFar(id) > 0 && !note.textContent) {
-      note.textContent = "You've already played this game, so this round is practice. Your first score stays as your official score.";
-      btn.textContent = "Continue (practice)";
-      return;
-    }
-    S.player = { name, id };
+    S.player = { name, id: normaliseId(`${name}|${S.grade.id}`) };
     sfx.pop();
     newRound();
   });
@@ -694,7 +687,6 @@ async function finishGame() {
   S.result = {
     timestamp: new Date().toISOString(),
     name: S.player.name,
-    quizmasId: S.player.id,
     game: CFG.GAME_ID,
     gameName: CFG.GAME_NAME,
     attempt: S.attempt,
@@ -719,9 +711,7 @@ async function finishGame() {
   };
   showResults(S.result, parts, fb);
   const status = await saveResult(S.result);
-  $("saveStatus").textContent = !S.official
-    ? (status === "sent" ? "Practice round saved (not your official score)." : "Practice round recorded on this device.")
-    : status === "sent" ? "✓ Official score saved to Quizmas." : status === "queued" ? "✓ Score saved on this device. It will be sent to Quizmas automatically." : "✓ Saved on this device. It will upload when you're back online.";
+  $("saveStatus").textContent = status === "sent" ? "✓ Score saved! Tap 🏆 Scoreboard to see your position." : status === "queued" ? "✓ Score saved on this device. It will be sent to Quizmas automatically." : "✓ Saved on this device. It will upload when you're back online.";
 }
 
 function buildBulbs() {
@@ -744,7 +734,7 @@ function showResults(rec, parts, fb) {
   const first = rec.name.split(" ")[0];
   $("resultsName").textContent = rec.score >= 75 ? `Amazing poster, ${first}!` : rec.score >= 55 ? `Nice work, ${first}!` : `Good effort, ${first}!`;
   $("levelText").textContent = rec.level;
-  $("attemptTag").textContent = `${S.official ? "OFFICIAL SCORE" : `PRACTICE ROUND ${S.attempt - 1} · NOT COUNTED`} · ${rec.grade} · ${rec.band.toUpperCase()} LEVEL`;
+  $("attemptTag").textContent = `ROUND ${S.attempt} · ${rec.grade} · ${rec.band.toUpperCase()} LEVEL`;
   const rows = [["Font choice", parts.fonts], ["Text hierarchy", parts.hierarchy], ["Colour match", parts.colours], ["Images & icons", parts.images], ["Arrangement & readability", parts.arrangement]];
   $("breakdown").innerHTML = rows.map(([t, v]) => `<div class="bd-row"><span>${t}</span><b>${v} / 20</b><div class="bd-bar"><i data-w="${(v / 20) * 100}"></i></div></div>`).join("")
     + `<p class="muted small">Time: ${Math.floor(rec.totalSeconds / 60)}m ${rec.totalSeconds % 60}s</p>`;
@@ -788,7 +778,7 @@ function countUp(score) {
 async function downloadBadge() {
   const r = S.result;
   const blob = await makeBadge({
-    name: r.name, id: r.quizmasId, score: r.score, level: `${r.level} · ${r.grade}`, gameName: CFG.GAME_NAME,
+    name: r.name, id: r.grade, score: r.score, level: r.level, gameName: CFG.GAME_NAME,
     date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), official: r.official,
   });
   const url = URL.createObjectURL(blob);
@@ -824,6 +814,7 @@ function boot() {
   });
   $("skipBrief").addEventListener("click", () => { briefRun++; startGame(); });
   $("againBtn").addEventListener("click", () => { sfx.pop(); newRound(); });
+  $("boardBtn").addEventListener("click", () => { sfx.pop(); openScoreboard({ name: S.player && S.player.name, grade: S.grade, game: CFG.GAME_ID }); });
   $("badgeBtn").addEventListener("click", downloadBadge);
   $("briefBtn").addEventListener("click", showBriefOverlay);
   $("muteBtn").addEventListener("click", () => {
